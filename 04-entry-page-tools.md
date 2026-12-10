@@ -250,3 +250,12 @@ The following must be enabled for every sweepstakes:
 - `TermsConditionsSwitch: true` — Required. Displays "I agree with the Official Rules" checkbox.
 - `ActivateAgeGateSwitch: true` — Required ONLY for 21+ promotions (alcohol, cannabis, and where authorized tobacco/nicotine/vaping). NEVER activate for 18+ or 13+ promotions. With the gate on, `AgeGateMinAge` must be `3`.
 - `ActivateAmoeSwitch: true` — Required when any entry method involves a purchase, donation, or subscription. Note: The AMOE page URL is managed automatically by Sweeppea — it is NOT the same as the entry page URL.
+
+**Server-side checks on `update_entry_settings` (refused before reaching the API, since v1.24.0):**
+
+| Error code | When |
+|---|---|
+| `AGE_GATE_21_ONLY` | `AgeGateMinAge` is `1` or `2`. The Age Gate is only for 21+ promotions, so the only code accepted is `3`. Sending the switch alone is fine: the platform default for `AgeGateMinAge` is already `3`. |
+| `MISSING_LEGAL_FIELDS` | `AgeGateMinAge` is not one of the enum codes `1`, `2`, `3`. |
+| `AMOE_ENTRIES_TOO_LOW` | The AMOE is active and `AmoeEntries` is below `1`. |
+| `TERMS_CONDITIONS_MUST_BE_TRUE` | `TermsConditionsSwitch` is set to anything but `true`. |

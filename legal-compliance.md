@@ -110,6 +110,31 @@ The AI agent must issue these warnings proactively when conditions are detected:
 
 ---
 
+## What the Server Enforces
+
+Since v1.24.0 part of this checklist is also checked by the server before a tool runs, whatever the client or the model does. A blocked call returns `isError: true` with `blocked_by: "server_validation"`, an `error_code` and an `error_message` that says what to ask the user. The agent never sets an acknowledgement flag on its own: it asks the user first.
+
+| Check | Tools | Outcome |
+|---|---|---|
+| Purchase + chance with no AMOE giving the same chance | `create_rules_wizard` | Blocked, no override |
+| Alcohol sponsor below 21+ | `create_rules_wizard` | Blocked until `min_age=2` (21+) |
+| Tobacco, nicotine or vaping: below 21+, or Massachusetts, Michigan or Virginia eligible | `create_rules_wizard` | Blocked until corrected |
+| Tobacco, nicotine or vaping product as the prize | `create_rules_wizard` | Blocked, no override |
+| ARV over USD 5,000 with Florida or New York residents eligible | `create_rules_wizard` | Blocked until FL/NY are excluded or the user confirms registration and bonding (`bonding_acknowledged`) |
+| ARV inconsistent with the prize value | `create_rules_wizard` | Blocked until one of them is corrected |
+| Privacy policy URL not on https | `create_rules_wizard` | Blocked |
+| Weapons, explosives, ammunition or controlled substances in the name | `create/update/clone_sweepstakes` | Blocked, no override |
+| Alcohol, cannabis, tobacco, nicotine or vaping words in the name | `create/update/clone_sweepstakes` | Blocked until the user confirms the restricted-industry rules apply (`restricted_category_reviewed`) |
+| Kids, teens or students in the name | `create/update/clone_sweepstakes` | Blocked until the user confirms every entrant is 18+ (`entrants_are_18_or_older`) |
+| Age Gate set to anything but 21+ | `update_entry_settings` | Blocked (the Age Gate exists only for 21+ promotions) |
+| AMOE active with fewer than 1 entry | `update_entry_settings` | Blocked |
+| Terms & Conditions checkbox turned off | `update_entry_settings` | Blocked |
+| Placeholder domain (example.com, .example, .test, .invalid) in the rules text | `create_rule`, `update_rule` | Blocked |
+
+Irreversible actions (every `delete_*`, sending, drawing and scheduling winners, publishing or replacing Official Rules) also require `confirm: true`, which the agent sets only after the user says yes.
+
+---
+
 ## Industry-Specific Requirements
 
 ### Alcohol Promotions

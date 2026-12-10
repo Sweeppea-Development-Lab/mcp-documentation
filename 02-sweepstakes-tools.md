@@ -42,7 +42,8 @@ Create a new sweepstakes programmatically.
 | `sweepstakes_name` | string | Yes | Official name (used in rules and entry page) |
 | `sweepstakes_type` | number | No | Defaults to `2` (Email — recommended). `1`=SMS and `3`=Social exist but are rarely used; only specify if the user explicitly requests them. Cannot be changed after creation. |
 | `handler` | string | Yes | Unique identifier — alphanumeric only, max 20 chars, no spaces |
-| `entrants_are_18_or_older` | boolean | No | Required `true` when the name refers to a minor audience. Confirms the person submitting the entry is an adult |
+| `entrants_are_18_or_older` | boolean | No | Required `true` when the name refers to a minor audience. Confirms the person submitting the entry is an adult. Never sent to the API |
+| `restricted_category_reviewed` | boolean | No | Required `true` when the name suggests alcohol, cannabis, tobacco or vaping, after asking the user what the promotion is. Never sent to the API |
 | `start_date` | string | Yes | `YYYY-MM-DD` |
 | `end_date` | string | Yes | `YYYY-MM-DD` |
 | `start_time` | string | Yes | `HH:MM` (24-hour) |
@@ -68,6 +69,9 @@ Create a new sweepstakes programmatically.
 **Notes:**
 - Always call `fetch_sweepstakes` first to check for handler collisions.
 - **Minor audiences:** the server rejects a `sweepstakes_name` that refers to children or teenagers (kids, niños, teens, high school…) unless `entrants_are_18_or_older: true` is passed. Entry pages collect personal data from whoever enters, so entrants must be adults; a parent or guardian entering on a child's behalf is the compliant setup. Ask who actually enters before setting the flag.
+- **Restricted categories (since v1.24.0):** a name that suggests alcohol, cannabis, tobacco or vaping (English or Spanish) is rejected with `RESTRICTED_CATEGORY_CONFIRMATION_REQUIRED` until `restricted_category_reviewed: true` is passed. Ask the user what the promotion is first: if it is one, it runs 21+ with the Age Gate; if the word is incidental ("Gin Rummy Night"), say so.
+- **Prohibited categories (since v1.24.0):** a name that refers to weapons, ammunition, explosives or controlled substances is refused outright (`PROHIBITED_CATEGORY_WEAPONS`, `PROHIBITED_CATEGORY_CONTROLLED_SUBSTANCE`). No flag unlocks it.
+- These name checks run on `create_sweepstakes`, `update_sweepstakes` and `clone_sweepstakes` alike.
 - Set `create_in_calendar: true` and `sync_with_winners: true` by default.
 - Save the returned `sweepstakes_token` — it is required for ALL subsequent operations.
 
@@ -87,6 +91,8 @@ Update an existing sweepstakes.
 | `end_date` | string | No | `YYYY-MM-DD` |
 | `start_time` | string | No | `HH:MM` (24-hour) |
 | `end_time` | string | No | `HH:MM` (24-hour) |
+| `entrants_are_18_or_older` | boolean | No | Required `true` when the name refers to a minor audience. Confirms the person submitting the entry is an adult. Never sent to the API |
+| `restricted_category_reviewed` | boolean | No | Required `true` when the name suggests alcohol, cannabis, tobacco or vaping, after asking the user what the promotion is. Never sent to the API |
 
 **Cannot change:** Handler, sweepstakes type, and prize value/description — these are permanent after creation. Prize changes are not supported by any MCP tool; they must be handled through Sweeppea support.
 
@@ -110,6 +116,8 @@ Duplicate an existing sweepstakes with new parameters.
 | `end_date` | string | Yes | `YYYY-MM-DD` |
 | `start_time` | string | Yes | `HH:MM` (24-hour) |
 | `end_time` | string | Yes | `HH:MM` (24-hour) |
+| `entrants_are_18_or_older` | boolean | No | Required `true` when the name refers to a minor audience. Confirms the person submitting the entry is an adult. Never sent to the API |
+| `restricted_category_reviewed` | boolean | No | Required `true` when the name suggests alcohol, cannabis, tobacco or vaping, after asking the user what the promotion is. Never sent to the API |
 
 **What gets cloned:** Entry page configuration, short links, groups, calendar events, and all settings. Participants are NOT cloned.
 

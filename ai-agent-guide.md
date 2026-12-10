@@ -2,7 +2,7 @@
 
 > This guide defines how AI agents connected to the Sweeppea MCP Server should behave. It covers the full workflow, critical guardrails, compliance decisions, and tool chaining best practices.
 
-**Server Version:** 1.23.2 | **Tools:** 116 | **Categories:** 21
+**Server Version:** 1.24.0 | **Tools:** 116 | **Categories:** 21
 **Endpoint:** `mcp.sweeppea.com` | **Transport:** Streamable HTTP | **Auth:** Bearer token
 **Availability:** United States and Canada — Sweeppea clients only
 
@@ -34,6 +34,23 @@ All twelve delete tools declare `confirm` as a **required** parameter and the se
 - `delete_file` — permanent
 - `delete_invoice` — permanent (cancelling via `update_invoice` keeps the history)
 - `delete_survey` — destroys questions, responses, stats and files
+
+### Irreversible actions that also require `confirm: true`
+
+The same contract applies to tools that destroy nothing but cannot be taken back. Tell the user what happens, wait for an explicit yes, then set `confirm: true` — one item at a time.
+
+- `send_message`, `send_code` — a real email or SMS goes out and cannot be recalled
+- `cancel_campaign`, `unassign_code`, `remove_suppression`, `remove_drip_contact`
+- `draw_winners` — real winners are selected and the result stands (since v1.24.0)
+- `schedule_drawing` — the drawing runs unattended at the scheduled time; it can be cancelled with `delete_scheduled_drawing` only until then (since v1.24.0)
+- `create_rule` — publishes a free-form Official Rules document without the wizard's safeguards (since v1.24.0)
+- `update_rule` — when it replaces `document_content` or `abbreviated_rules_shopify`; a title-only change does not need it (since v1.24.0)
+
+Every tool that requires `confirm` is annotated `destructiveHint: true`.
+
+### When the server blocks a call
+
+Server-side rules run on every call, before the API is reached. A block comes back with `isError: true` and `{ "blocked_by": "server_validation", "error_code", "error_message", "rule_id" }`. Read `error_message`: most blocks are block-and-instruct, and the message says what to ask the user and which flag to send afterwards (`entrants_are_18_or_older`, `restricted_category_reviewed`, `bonding_acknowledged`). Ask first, retry only after the user answers, and never set a flag just to get through. Weapons, controlled substances, an illegal lottery and a tobacco product as the prize are refused outright: no flag unlocks them.
 
 ### Tool Chaining Limit
 When a task requires more than 5 tool calls, pause after completing a logical milestone, summarize progress to the user, and ask if they want to continue.
@@ -185,7 +202,7 @@ The agent must make these decisions automatically without asking the user:
 
 | Condition | Automatic Action |
 |---|---|
-| ARV > $5,000 + FL or NY not excluded | WARN about bonding/registration. Offer to exclude states. |
+| ARV > $5,000 + FL or NY not excluded | WARN about bonding/registration. Offer to exclude states (`states` 5 or 6, 8 or 9 with Canada). The server refuses `create_rules_wizard` (`BONDING_REGISTRATION_REQUIRED_FL_NY`) until the states are excluded or `bonding_acknowledged: true` is sent after the user chose to register and bond. |
 | ARV > $500 + sponsor is an RI retailer + entry requires visiting the store | WARN about RI registration requirement (applies only when all three conditions are met). |
 | Entry method = purchase/donation/subscription | VERIFY AMOE is configured. If not, WARN. Block rules creation until resolved. |
 | Sponsor produces/manufactures alcoholic products | Set `alcohol_sweeps=1`. VERIFY age minimum is 21. VERIFY Age Gate is active. In AL, IN, ME, MD, NC, VT or WV, WARN that State Alcohol Board approval is required before launch. |
@@ -196,7 +213,8 @@ The agent must make these decisions automatically without asking the user:
 | Any sponsor field is not traceable to the user or to `get_business` for THIS promotion | Ask again. Never carry sponsor name, address, email, prize or URLs over from an earlier conversation or another sweepstakes, and never use a placeholder domain (`example.com`, `.example`, `.test`). Set `sponsor_data_confirmed: true` only after showing the user the exact block that will be published. |
 | The sponsor contact email is missing | Ask the user. The account owner's email from `get_profile` is NOT automatically the sponsor contact — the server blocks it unless `sponsor_email_is_account_owner: true` is passed. |
 | The sweepstakes `state` is `ended` | Say so first, with the closing date. Never suggest sharing the entry link, waiting for participants or editing the entry page. Offer instead: draw winners, clone into a new promotion, or review results. |
-| Non-alcohol with age 18+ or 13+ | NEVER activate Age Gate. Age Gate is exclusively for 21+ (alcohol/cannabis). |
+| The sweepstakes name suggests alcohol, cannabis, tobacco or vaping | The server refuses the call (`RESTRICTED_CATEGORY_CONFIRMATION_REQUIRED`). Ask the user what the promotion is; if it is one, apply the 21+ rows above; if the word is incidental, say so. Then retry with `restricted_category_reviewed: true`. Applies to create, update and clone. |
+| Non-alcohol with age 18+ or 13+ | NEVER activate Age Gate. Age Gate is exclusively for 21+ (alcohol/cannabis). The server refuses `AgeGateMinAge` 1 or 2 (`AGE_GATE_21_ONLY`). |
 | User asks to limit to "48 states" or "continental US" | Use `states=1` (48 contiguous US + DC) in create_rules_wizard. For an arbitrary subset of states use `states=4` with `list_of_states`. NEVER use GeoLocation for state-level restrictions. |
 | Open to Canadian residents (`states` 7, 8, 9 or 10) | VERIFY the rules state the mathematical skill-testing question for Canadian winners. |
 | Offered ONLY in Quebec, or prizes designated for Quebec winners | WARN: RACJ registration required + Official Rules must be translated into French. (Canada-wide promotions need neither.) |
@@ -238,7 +256,7 @@ The agent must make these decisions automatically without asking the user:
 These modules are DISABLED by default at the account level. On a 403 "module is not enabled" error, do NOT retry — tell the user to contact Sweeppea support to request access. Read which module the API named: a category can gate its reads and its writes differently.
 
 - **Invoices:** totals are always computed server-side — never calculate amounts yourself. State machine: draft → pending → paid, cancelled from draft/pending; paid/cancelled invoices are immutable (409). `delete_invoice` is IRREVERSIBLE and NOT the same as cancelling — offer `update_invoice` with status "cancelled" first. Creating or publishing never emails the recipient.
-- **Surveys:** once a survey has responses its question structure is LOCKED (409 on replacement). `delete_survey` is IRREVERSIBLE (questions, responses, stats, files) and requires `confirm: true` when responses exist — only after explicit user acceptance; offer disabling via `update_survey` status false first. Response metadata is PII — fetch it only when explicitly needed and never copy it into notes or tickets.
+- **Surveys:** once a survey has responses its question structure is LOCKED (409 on replacement). `delete_survey` is IRREVERSIBLE (questions, responses, stats, files) and always requires `confirm: true` — only after explicit user acceptance; offer disabling via `update_survey` status false first. Response metadata is PII — fetch it only when explicitly needed and never copy it into notes or tickets.
 - **Codes & Coupons:** use `fetch_code_stats` for counts instead of paging `fetch_codes`. `update_code` and `update_code_settings` treat `null` as CLEAR and omission as leave-unchanged — never send `null` unless the user asked to empty that field. `delete_codes` and `unassign_code` are destructive and require `confirm: true`; `unassign_code` also wipes any redemption, so offer `unredeem_code` first when the user only wants to undo a redemption. `send_code` puts a real message on the wire. The reads of this category are not module-gated; the writes are.
 - **Messaging:** **campaigns cannot be created through this server** — say so plainly instead of improvising a workaround. When a send is refused, call `fetch_messaging_usage` before explaining why: it is the only call that separates module access, plan channels, an exhausted allowance, a sending pause and a missing 10DLC number. `send_message` and `send_code` send a REAL, unrecallable message and require `confirm: true` — never send one to "test" that it works. `cancel_campaign` cannot be undone; offer `pause_campaign` first. `remove_suppression` only works on entries added by hand — a recipient's own opt-out, a STOP reply or a complaint is never removable, and trying is a compliance problem, not a bug. Suppression lists and recipient addresses are PII.
 - **Drip Campaigns:** **drips cannot be created through this server** — they are created, edited, activated and deleted only in the Sweeppea app, which runs a launch checklist (template, sender, 10DLC, content screening, plan) the API does not reproduce. That is a design decision, not a gap. The gate is split differently here than in Codes and Messaging: the four reads need Drip Marketing, the three writes need Drip Marketing **and** Send Message. `can_run: false` is a **plan** signal — whether the plan lets drips be activated or resumed — not a module signal. `remove_drip_contact` requires `confirm: true` and is **permanent**: one enrolment per address per drip, ever, so the contact is never enrolled again by that drip. Step numbers are inconsistent, including inside one response — `get_drip` `Steps[].Index` and `fetch_drip_report` `steps[].Index` are 0-based (verified live 2026-10-12), while `NextStep` and the report `top_links` step are 1-based (documented, unobserved). The three reads pass nested objects through in PascalCase, exactly as api-v3 sends them; only the envelope is renamed. In `fetch_drip_report`, `top_links` of `null` means the links could not be read while `[]` means nobody clicked. Only an **active** drip can be paused — any other status answers 409 naming the status it is in. `fetch_drip_enrollments` never returns email addresses or phone numbers. `resume_drip` names its cause in the message in prose (verified live); the documented `api_data.Reason` has never been observed on a real refusal — `Blocked`, `EditedSincePause`, `StepsNotActivated` (409); `PlanDoesNotAllowSharing`, `ChannelNotInPlan`, `NoRegisteredSmsSender`, `StaffHold` (403); `ChannelPaused` (423) — and a drip edited after pausing must be resumed in the app. Whenever any call fails, read `error.api_data` before explaining why: api-v3 puts the machine-readable cause there and the message alone often does not carry it.

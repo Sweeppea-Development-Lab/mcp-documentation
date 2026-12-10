@@ -28,7 +28,7 @@ Create a new encrypted note.
 | `content` | string | Yes | Note content (max 100,000 chars, encrypted with AES-256-CBC) |
 | `pinned` | boolean | No | Pin the note to the top (default: `false`) |
 
-**Security warning:** The `title` field is **NOT encrypted**. Do not put sensitive information in the title.
+**Security warning:** The `title` field is **NOT encrypted**. Do not put sensitive information in the title. Since v1.24.0 the server refuses a title that contains an email address (`NOTE_TITLE_CONTAINS_EMAIL`) and content with a `<script` tag (`NOTE_CONTENT_CONTAINS_SCRIPT_TAG`), on both `create_note` and `update_note`.
 
 **Allowed HTML tags in content:** `h1-h6`, `p`, `a`, `br`, `strong`, `i`, `ul`, `ol`, `li`
 

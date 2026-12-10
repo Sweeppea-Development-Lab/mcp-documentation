@@ -20,6 +20,7 @@ Execute an immediate random winner drawing from a sweepstakes.
 | `completed_entries` | boolean | No | Only draw from completed entries (recommended: `true`) |
 | `exclude_spam` | boolean | No | Exclude flagged spam/bot entries (recommended: `true`) |
 | `include_opted_out` | boolean | No | Include opt-out participants (default: `false`) |
+| `confirm` | boolean | Yes | Must be `true` (since v1.24.0). Assert it only after the user explicitly approved THIS drawing, having been told that real winners are selected and the result stands. The server refuses the call without it, before reaching the API. |
 
 **Selection method:** Weighted random — participants with bonus entries have proportionally higher probability of winning.
 
@@ -69,7 +70,7 @@ Schedule a future winner drawing.
 | `how_many_winners` | number | Yes | Number of winners to draw (≥ 1) |
 | `end_date` | string | Yes | Drawing date (`YYYY-MM-DD`) |
 | `end_time` | string | Yes | Drawing time (`HH:mm`) |
-| `timezone` | number | No | Timezone ID (default: `7` = Eastern) |
+| `timezone` | number | Yes | Timezone ID (`7` = Eastern) |
 | `frequency` | number | No | `0`=None, `1`=Hourly, `2`=Daily, `3`=Weekly, `4`=Monthly |
 | `day_of_the_week` | number | No | For weekly: `1`–`7` |
 | `week_of_the_month` | number | No | For monthly: `1`–`4` |
@@ -80,6 +81,9 @@ Schedule a future winner drawing.
 | `add_to_calendar` | boolean | No | Add drawing to calendar |
 | `exclude_spam` | boolean | No | Exclude spam entries (recommended: `true`) |
 | `include_opted_out` | boolean | No | Include opt-outs (default: `false`) |
+| `confirm` | boolean | Yes | Must be `true` (since v1.24.0). Assert it only after the user explicitly approved THIS schedule, having been told the drawing runs unattended at that time (and notifies winners with `selected_action` 2). It can be cancelled with `delete_scheduled_drawing` only until it runs. |
+
+**Before scheduling:** Official Rules must exist (`fetch_rules`), and the date must be in the future and match the drawing date stated in the Rules.
 
 **Timezone IDs:** Use `fetch_timezones` to get the full list. Default is `7` (Eastern Standard Time — America/New_York).
 

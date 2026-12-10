@@ -67,7 +67,7 @@ Create a survey attached to a sweepstakes, optionally with its full question set
 | `survey_name` | string | Yes | Survey name (max 200 chars) |
 | `status` | boolean | No | Initial enabled state (default `true`) |
 | `settings` | object | No | Settings object with PascalCase keys: `Description`, `QuestionsPerPage` (1-5), `CollectContactInfo`, `ShowProgressBar`, `ShuffleQuestions`, `AllowMultipleResponses`, `ThankYouMessage`, `RedirectUrl`, `StartDate`, `EndDate`, `MaxResponses`, `ShowCountdown`, `EnableSharing`, `Language` (`"en"` \| `"es"`) |
-| `questions` | array | No | Questions array with PascalCase keys per item: `{"QuestionText"` (required)`, "FieldType"` (required: `text` \| `textarea` \| `radio` \| `checkbox` \| `select` \| `slider` \| `rating` \| `nps` \| `yesno` \| `date`)`, "Page", "QuestionDescription", "Layout", "Required", "Options": [...` max 30`], "Settings": {`e.g. `RatingMax`, `RatingIcon}}` |
+| `questions` | array | No | Questions array with PascalCase keys per item: `{"QuestionText"` (required)`, "FieldType"` (required: `text` \| `textarea` \| `radio` \| `checkbox` \| `select` \| `slider` \| `rating` \| `nps` \| `yesno` \| `date`)`, "Page", "QuestionDescription", "Layout", "Required", "Options": [{"Label": "..."}]` (max 30; each option is an object with a `Label`, never a bare string)`, "Settings": {`e.g. `RatingMax`, `RatingIcon}}` |
 
 **Notes:**
 

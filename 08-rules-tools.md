@@ -68,7 +68,8 @@ Generate complete Official Rules via a 14-step wizard. Complete HTML rules are g
 | `entry_period_items` | `entry_period_selector=2` | Array of multiple entry periods |
 | `social_media_entry_description` | `method_of_entry=3` | How social media entry works |
 | `other_description` | `method_of_entry=4` | Description of the "other" entry method |
-| `list_of_states` | `states=4` | Array of US state abbreviations |
+| `list_of_states` | `states=4` | Array of US state names (e.g. `"Texas"`) |
+| `bonding_acknowledged` | prize over USD 5,000 with FL or NY eligible | `true` only after the user was told about Florida and New York registration and bonding and chose to keep those states eligible. Never sent to the API. |
 | `custom_entry_page` | `sweeppea_entry_page=2` | URL of the custom entry page |
 
 **Auto-populated from prior steps:**
@@ -82,6 +83,15 @@ Generate complete Official Rules via a 14-step wizard. Complete HTML rules are g
 - Tax disclosure (IRS Form 1099-MISC language, included automatically — applies to prizes of US$2,000 or more per winner)
 - Alcohol industry clauses (when `alcohol_sweeps=1`)
 - AMOE language (automatically generated based on `method_of_entry` — the AMOE URL is NOT the entry page URL)
+
+**Server-side checks (refused before reaching the API, since v1.24.0):**
+
+| Error code | When |
+|---|---|
+| `BONDING_REGISTRATION_REQUIRED_FL_NY` | `prize_value` over 5,000 and Florida or New York residents can enter (`states` 1, 2, 3, 7, or 4 with either state listed). Exclude them with `states` 5 or 6 (8 or 9 with Canada), or set `bonding_acknowledged: true` after telling the user. |
+| `PRIZE_VALUE_INCONSISTENT_WITH_ARV` | `arv=1` with `prize_value` below 5,000, or `arv=2` with 5,000 or more. |
+| `PRIVACY_POLICY_NOT_HTTPS` | `privacy_policy_url` does not start with `https://`. |
+| `ILLEGAL_LOTTERY_NO_AMOE`, `ALCOHOL_AGE_GATE_REQUIRED`, `NICOTINE_*` | The legal floor, unchanged: see the AI agent guide. |
 
 **Critical rules:**
 - Always set `rules_language` to `"en"`. The wizard generates ALL legal text server-side using certified legal templates. NEVER compose, write, or modify rules language yourself.
@@ -105,8 +115,11 @@ Create a manual rules document with custom HTML content. Use only when the wizar
 | `sweepstakes_token` | string | Yes | UUID of the sweepstakes |
 | `title` | string | Yes | Document title (max 100 chars) |
 | `document_content` | string | Yes | Full HTML rules content (max 1,000,000 chars) |
+| `confirm` | boolean | Yes | Must be `true` (since v1.24.0). Assert it only after the user explicitly approved publishing THIS document, prepared or reviewed by them or their counsel. The server refuses the call without it. |
 
 **Warning:** Secondary rules warning applies — call `fetch_rules` first.
+
+**Placeholder domains are refused (since v1.24.0):** a document containing `example.com`, `.example`, `.test` or `.invalid` is rejected with `PLACEHOLDER_DOMAIN_IN_RULES`. Those names are reserved (RFC 2606 and 6761) and can never resolve, and the Official Rules send participants to them.
 
 ---
 
@@ -123,6 +136,7 @@ Update an existing official rules document. Supports partial updates.
 | `title` | string | No | New title |
 | `document_content` | string | No | New full HTML content |
 | `abbreviated_rules_shopify` | string | No | Abbreviated rules for Shopify integration |
+| `confirm` | boolean | When replacing content | Must be `true` whenever `document_content` or `abbreviated_rules_shopify` is sent (since v1.24.0). A title-only change does not need it. The same placeholder-domain check as `create_rule` applies. |
 
 **Use when:** Correcting dates, prize descriptions, or sponsor information after creation.
 

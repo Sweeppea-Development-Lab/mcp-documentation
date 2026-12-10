@@ -36,6 +36,7 @@ Use underscores to replace spaces in field names. Example:
 
 **Privacy requirements:**
 - The email and phone must belong to the participant and were provided with their consent.
+- A malformed email is refused by the server before reaching the API (`PARTICIPANT_EMAIL_INVALID`, since v1.24.0). Ask the user for it again; never correct it yourself.
 - Never add participant data without explicit consent.
 
 ---
