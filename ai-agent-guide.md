@@ -2,7 +2,7 @@
 
 > This guide defines how AI agents connected to the Sweeppea MCP Server should behave. It covers the full workflow, critical guardrails, compliance decisions, and tool chaining best practices.
 
-**Server Version:** 1.24.4 | **Tools:** 116 | **Categories:** 21
+**Server Version:** 1.25.0 | **Tools:** 116 | **Categories:** 21
 **Endpoint:** `mcp.sweeppea.com` | **Transport:** Streamable HTTP | **Auth:** Bearer token
 **Availability:** United States and Canada — Sweeppea clients only
 
@@ -47,6 +47,8 @@ The same contract applies to tools that destroy nothing but cannot be taken back
 - `update_rule` — when it replaces `document_content` or `abbreviated_rules_shopify`; a title-only change does not need it (since v1.24.0)
 
 Every tool that requires `confirm` is annotated `destructiveHint: true`.
+
+**Clients that can show a form** (MCP 2026-07-28 with `elicitation`): if one of these tools is called without `confirm: true`, the server asks the user directly instead of refusing. If they decline, the call returns `USER_DECLINED` and nothing runs: do not retry it unless the user asks for it again.
 
 ### When the server blocks a call
 

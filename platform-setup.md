@@ -3,7 +3,7 @@
 > How to connect the Sweeppea MCP Server to various AI clients and development environments.
 
 **MCP Endpoint:** `https://mcp.sweeppea.com/`
-**Protocol:** MCP 2025-11-25 (Streamable HTTP)
+**Protocol:** MCP 2026-07-28 (Streamable HTTP); 2025-11-25 and earlier also supported
 **Auth:** Bearer token (your Sweeppea API key)
 
 ---
@@ -13,8 +13,7 @@
 ```bash
 claude mcp add sweeppea https://mcp.sweeppea.com/ \
   --transport http \
-  --header "Authorization: Bearer YOUR_API_KEY" \
-  --header "MCP-Protocol-Version: 2025-11-25"
+  --header "Authorization: Bearer YOUR_API_KEY"
 ```
 
 **Verify the connection:**
@@ -40,9 +39,7 @@ Add to your Claude Desktop configuration file:
         "mcp-remote",
         "https://mcp.sweeppea.com/",
         "--header",
-        "Authorization: Bearer YOUR_API_KEY",
-        "--header",
-        "MCP-Protocol-Version: 2025-11-25"
+        "Authorization: Bearer YOUR_API_KEY"
       ]
     }
   }
@@ -64,8 +61,7 @@ Add to your Claude Desktop configuration file:
     "sweeppea": {
       "url": "https://mcp.sweeppea.com/",
       "headers": {
-        "Authorization": "Bearer YOUR_API_KEY",
-        "MCP-Protocol-Version": "2025-11-25"
+        "Authorization": "Bearer YOUR_API_KEY"
       }
     }
   }
@@ -84,8 +80,7 @@ Add to your Claude Desktop configuration file:
     "sweeppea": {
       "serverUrl": "https://mcp.sweeppea.com/",
       "headers": {
-        "Authorization": "Bearer YOUR_API_KEY",
-        "MCP-Protocol-Version": "2025-11-25"
+        "Authorization": "Bearer YOUR_API_KEY"
       }
     }
   }
@@ -105,8 +100,7 @@ Add to your Claude Desktop configuration file:
       "type": "http",
       "url": "https://mcp.sweeppea.com/",
       "headers": {
-        "Authorization": "Bearer ${input:sweeppeaApiKey}",
-        "MCP-Protocol-Version": "2025-11-25"
+        "Authorization": "Bearer ${input:sweeppeaApiKey}"
       }
     }
   },
@@ -136,8 +130,7 @@ The `promptString` input prompts you to enter the API key securely when VS Code 
     "sweeppea": {
       "httpUrl": "https://mcp.sweeppea.com/",
       "headers": {
-        "Authorization": "Bearer YOUR_API_KEY",
-        "MCP-Protocol-Version": "2025-11-25"
+        "Authorization": "Bearer YOUR_API_KEY"
       }
     }
   }
@@ -157,8 +150,7 @@ The `promptString` input prompts you to enter the API key securely when VS Code 
   "type": "streamable-http",
   "url": "https://mcp.sweeppea.com/",
   "headers": {
-    "Authorization": "Bearer YOUR_API_KEY",
-    "MCP-Protocol-Version": "2025-11-25"
+    "Authorization": "Bearer YOUR_API_KEY"
   }
 }
 ```
@@ -178,9 +170,7 @@ The `promptString` input prompts you to enter the API key securely when VS Code 
         "mcp-remote",
         "https://mcp.sweeppea.com/",
         "--header",
-        "Authorization: Bearer YOUR_API_KEY",
-        "--header",
-        "MCP-Protocol-Version: 2025-11-25"
+        "Authorization: Bearer YOUR_API_KEY"
       ]
     }
   }
@@ -219,12 +209,25 @@ Expected: { "status": "ok", "message": "API connection successful" }
 
 ---
 
+## Protocol versions
+
+The server speaks two generations of MCP on the same endpoint, and the client picks one on its own:
+
+| Protocol | How it connects |
+|---|---|
+| 2026-07-28 | No session. Each request carries its version and the client's capabilities; `server/discover` describes the server |
+| 2025-11-25, 2025-06-18, 2025-03-26 | `initialize` opens a session and returns `MCP-Session-Id` |
+
+Do not add an `MCP-Protocol-Version` header to your configuration: the client sends the right one. Earlier versions of this guide asked for it; a configuration that still has it keeps working.
+
+---
+
 ## Troubleshooting
 
 | Error | Solution |
 |---|---|
 | `401 Unauthorized` | Check your API key — it may be invalid or expired |
-| `Protocol version error` | Ensure you're passing `MCP-Protocol-Version: 2025-11-25` |
+| `Protocol version error` | Remove any `MCP-Protocol-Version` header from your configuration: the client sends the right one on its own |
 | `Session ID required` | Your MCP client must persist the session ID header across requests |
 | `404 Not Found` | Use POST method — GET only returns server info at root |
 | Connection timeout | Check network connectivity to `mcp.sweeppea.com` |

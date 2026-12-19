@@ -1,6 +1,6 @@
 # Sweeppea MCP Server — Documentation
 
-> **Version:** 1.24.4 | **Tools:** 116 | **Categories:** 21 | **Protocol:** MCP 2025-11-25
+> **Version:** 1.25.0 | **Tools:** 116 | **Categories:** 21 | **Protocol:** MCP 2026-07-28
 
 Sweeppea MCP Server is a Model Context Protocol (MCP) server for AI-powered sweepstakes management. It provides 116 tools across 21 categories to manage sweepstakes, participants, official rules, winners, billing, calendar events, support tickets, and more — all accessible through any MCP-compatible AI client via Streamable HTTP transport.
 
@@ -15,8 +15,7 @@ Sweeppea MCP Server is a Model Context Protocol (MCP) server for AI-powered swee
 ```bash
 claude mcp add sweeppea https://mcp.sweeppea.com/ \
   --transport http \
-  --header "Authorization: Bearer YOUR_API_KEY" \
-  --header "MCP-Protocol-Version: 2025-11-25"
+  --header "Authorization: Bearer YOUR_API_KEY"
 ```
 
 ### Connection Details
@@ -24,7 +23,7 @@ claude mcp add sweeppea https://mcp.sweeppea.com/ \
 | Property | Value |
 |---|---|
 | Endpoint | `https://mcp.sweeppea.com/` |
-| Protocol | MCP 2025-11-25 (Streamable HTTP) |
+| Protocol | MCP 2026-07-28 (Streamable HTTP); 2025-11-25 and earlier also supported |
 | Auth | Bearer token (Sweeppea API key) |
 | Format | JSON-RPC 2.0 |
 
@@ -79,6 +78,8 @@ See [Legal Compliance Guide](./legal-compliance.md) for:
 - AMOE requirements
 - State registration and bonding rules
 - Industry-specific restrictions (alcohol, cannabis)
+
+The server also publishes these rules as a skill, `sweeppea-compliance`. Clients that support MCP skills load it on their own; any other client can read it with `resources/read` at `skill://sweeppea-compliance/SKILL.md`.
 
 ---
 
