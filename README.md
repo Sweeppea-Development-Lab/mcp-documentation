@@ -1,8 +1,8 @@
 # Sweeppea MCP Server — Documentation
 
-> **Version:** 1.25.1 | **Tools:** 116 | **Categories:** 21 | **Protocol:** MCP 2026-07-28
+> **Version:** 1.26.0 | **Tools:** 117 | **Categories:** 21 | **Protocol:** MCP 2026-07-28
 
-Sweeppea MCP Server is a Model Context Protocol (MCP) server for AI-powered sweepstakes management. It provides 116 tools across 21 categories to manage sweepstakes, participants, official rules, winners, billing, calendar events, support tickets, and more — all accessible through any MCP-compatible AI client via Streamable HTTP transport.
+Sweeppea MCP Server is a Model Context Protocol (MCP) server for AI-powered sweepstakes management. It provides 117 tools across 21 categories to manage sweepstakes, participants, official rules, winners, billing, calendar events, support tickets, and more — all accessible through any MCP-compatible AI client via Streamable HTTP transport.
 
 > **Availability:** This MCP server is available exclusively for Sweeppea clients in the United States and Canada.
 
@@ -42,7 +42,7 @@ claude mcp add sweeppea https://mcp.sweeppea.com/ \
 | 7 | [Calendar](./07-calendar-tools.md) | 5 | Campaign milestone calendar events |
 | 8 | [Rules](./08-rules-tools.md) | 5 | Official rules documents and wizard |
 | 9 | [Billing & Wallet](./09-billing-wallet-tools.md) | 4 | Usage, wallet and billing transactions, data transfer |
-| 10 | [Support Tickets](./10-support-ticket-tools.md) | 7 | Create and manage support requests |
+| 10 | [Support Tickets](./10-support-ticket-tools.md) | 8 | Create and manage support requests, add notes to open tickets |
 | 11 | [Winners](./11-winner-tools.md) | 5 | Draw winners, schedule drawings |
 | 12 | [Documentation](./12-documentation-tools.md) | 1 | Search help articles |
 | 13 | [Utilities](./13-utility-tools.md) | 5 | States, ZIP codes, area codes, countries, timezones |

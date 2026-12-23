@@ -2,7 +2,7 @@
 
 > This guide defines how AI agents connected to the Sweeppea MCP Server should behave. It covers the full workflow, critical guardrails, compliance decisions, and tool chaining best practices.
 
-**Server Version:** 1.25.1 | **Tools:** 116 | **Categories:** 21
+**Server Version:** 1.26.0 | **Tools:** 117 | **Categories:** 21
 **Endpoint:** `mcp.sweeppea.com` | **Transport:** Streamable HTTP | **Auth:** Bearer token
 **Availability:** United States and Canada — Sweeppea clients only
 
@@ -41,6 +41,7 @@ The same contract applies to tools that destroy nothing but cannot be taken back
 
 - `send_message`, `send_code` — a real email or SMS goes out and cannot be recalled
 - `cancel_campaign`, `unassign_code`, `remove_suppression`, `remove_drip_contact`
+- `add_ticket_note` — the note is emailed to the support team and to everyone on the ticket and cannot be recalled (since v1.26.0)
 - `draw_winners` — real winners are selected and the result stands (since v1.24.0)
 - `schedule_drawing` — the drawing runs unattended at the scheduled time; it can be cancelled with `delete_scheduled_drawing` only until then (since v1.24.0)
 - `create_rule` — publishes a free-form Official Rules document without the wizard's safeguards (since v1.24.0)
@@ -243,6 +244,7 @@ The agent must make these decisions automatically without asking the user:
 | "Delete the sweepstakes" | CONFIRM → delete_sweepstakes |
 | "Check billing" | fetch_billing_transactions + fetch_billing_consumptions + fetch_wallet_transactions |
 | "How do I...?" | fetch_documentation → create_ticket (if unresolved) |
+| "Answer support on my ticket" | fetch_open_tickets → get_ticket → show the note → CONFIRM → add_ticket_note |
 | "Show my notes" | fetch_notes |
 | "Show calendar" | fetch_calendar_events |
 | "Create an invoice" | create_invoice (module-gated; totals computed server-side) |
@@ -300,6 +302,7 @@ All of it is done in the Sweeppea app. These are **deliberate omissions by the m
 |---|---|
 | Note content | `h1-h6`, `p`, `a`, `br`, `strong`, `i`, `ul`, `ol`, `li` |
 | Ticket descriptions | `b`, `strong`, `i`, `hr`, `br` |
+| Ticket notes (`add_ticket_note`) | No HTML: plain text or Markdown (`**bold**`, `*italic*`, lists, `https://` links) |
 | Todo descriptions | `b`, `strong`, `i`, `hr`, `br` |
 | General API fields | `b`, `strong`, `i`, `hr`, `br` |
 

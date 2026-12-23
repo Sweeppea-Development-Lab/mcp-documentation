@@ -1,6 +1,6 @@
 # Support Ticket Tools
 
-> **Category:** Support Tickets | **Tools:** 7 | **Auth required:** Yes
+> **Category:** Support Tickets | **Tools:** 8 | **Auth required:** Yes
 
 Create and manage support requests with the Sweeppea support team. Always search `fetch_documentation` first before creating a ticket — many questions are answered in the help articles.
 
@@ -83,6 +83,31 @@ Create a new support ticket for a platform, optionally assigned to one admin.
 
 ---
 
+## add_ticket_note
+
+**IRREVERSIBLE — NOTIFIES PEOPLE.** Add a note to an open support ticket of the account: answer the support team, add new information or follow up without opening the app. The note joins the ticket's conversation signed with the account's name.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `case_id` | string | Yes | Case number of the ticket (for example `HYXTNJV` or `2650478`). A leading `#` is ignored |
+| `note` | string | Yes | The note, 1 to 10,000 characters. Plain text or Markdown: `**bold**`, `*italic*`, bullet and numbered lists, `https://` links. HTML is reduced to that same subset |
+| `confirm` | boolean | Yes | Must be `true`. Assert it only after the user approved THIS exact note, having been told who is notified. The server rejects the call without it. |
+
+**Who is notified:** the Sweeppea support team, every person added to the ticket, and the account itself as a copy. Each one once.
+
+**Returns:** `note_id`, `created_at`, `created_by`, the stored `note`, `notes_count`, `auto_close_cancelled` and `notified` (`emails`, `in_app`).
+
+**Rules:**
+- Only open tickets take notes. A closed ticket answers 409: offer `create_ticket`, do not retry.
+- A ticket holds at most 500 notes.
+- If support had resolved the ticket with a scheduled automatic closing, the note cancels it and the ticket stays open (`auto_close_cancelled: true`). Tell the user.
+- If the call times out, the note may have been added: check with `get_ticket` before sending it again.
+- Never put tokens, API keys or a participant's personal data in a note.
+
+---
+
 ## update_ticket
 
 Update an open support ticket. Only open tickets can be updated.
@@ -136,5 +161,7 @@ User reports an issue
   → If not resolved: create_ticket (with detailed description)
   → fetch_open_tickets (monitor status)
   → get_ticket (check for updates)
+  → To answer support or add information: show the user the exact note, wait for a yes,
+    then add_ticket_note (confirm: true). Everyone on the ticket is emailed.
   → resolve_ticket (when resolved)
 ```

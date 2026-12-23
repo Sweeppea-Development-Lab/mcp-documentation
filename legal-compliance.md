@@ -131,7 +131,7 @@ Since v1.24.0 part of this checklist is also checked by the server before a tool
 | Terms & Conditions checkbox turned off | `update_entry_settings` | Blocked |
 | Placeholder domain (example.com, .example, .test, .invalid) in the rules text | `create_rule`, `update_rule` | Blocked |
 
-Irreversible actions (every `delete_*`, sending, drawing and scheduling winners, publishing or replacing Official Rules) also require `confirm: true`, which the agent sets only after the user says yes.
+Irreversible actions (every `delete_*`, sending messages, codes or ticket notes, drawing and scheduling winners, publishing or replacing Official Rules) also require `confirm: true`, which the agent sets only after the user says yes.
 
 ---
 
